@@ -13,6 +13,7 @@ namespace DalilAcademy.API.Middleware
             {
                 ValidationException => (400, "Validation failed"),
                 NotFoundException => (404, "Resource not found"),
+                ForbiddenException => (403, "Forbidden"),
                 ConflictException => (409, "Conflict"),
                 InvalidFileException => (400, "Invalid file"),
                 PaymentFailedException => (400, "Payment failed"),
@@ -29,7 +30,15 @@ namespace DalilAcademy.API.Middleware
             {
                 Status = status,
                 Title = title,
-                Detail = exception is NotFoundException or ConflictException or InvalidFileException or PaymentFailedException or HttpRequestException or UnauthorizedAccessException ? exception.Message : null
+                Detail = exception is NotFoundException
+                    or ForbiddenException
+                    or ConflictException
+                    or InvalidFileException
+                    or PaymentFailedException
+                    or HttpRequestException
+                    or UnauthorizedAccessException
+                        ? exception.Message 
+                        : null
             };
 
             if (exception is ValidationException ve)

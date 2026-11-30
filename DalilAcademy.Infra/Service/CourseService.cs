@@ -1,4 +1,5 @@
 using DalilAcademy.Core.DTOs;
+using DalilAcademy.Core.Entities;
 using DalilAcademy.Core.Mappings;
 using DalilAcademy.Core.Repository;
 using DalilAcademy.Core.Service;
@@ -11,6 +12,7 @@ namespace DalilAcademy.Infra.Service
 {
     public class CourseService(
         ICourseRepository courseRepository,
+        IInstructorRepository instructorRepository,
         IValidator<CreateCourseDto> createValidator,
         IValidator<UpdateCourseDto> updateValidator,
         IImageService images)
@@ -25,6 +27,30 @@ namespace DalilAcademy.Infra.Service
             var course = await courseRepository.GetByIdAsync(id)
                 ?? throw new NotFoundException($"Course {id} was not found.");
             return course?.ToDto();
+        }
+        public async Task<List<Course>> GetMyCoursesAsync(int userId)
+        {
+            var instructor = await instructorRepository.GetByUserIdAsync(userId);
+            if (instructor is null)
+                throw new NotFoundException("Instructor not found.");
+
+            return await courseRepository.GetByInstructorIdAsync(instructor.Id);
+        }
+
+        public async Task<List<CourseStudentDto>> GetStudentsAsync(int courseId, int userId, bool isAdmin)
+        {
+            if (!isAdmin)
+            {
+                var instructor = await instructorRepository.GetByUserIdAsync(userId);
+                if (instructor is null)
+                    throw new NotFoundException("Instructor not found.");
+
+                var isOwner = await courseRepository.IsOwnedByInstructorAsync(courseId, instructor.Id);
+                if (!isOwner)
+                    throw new ForbiddenException("You don't have access to this course.");
+            }
+
+            return await courseRepository.GetStudentsAsync(courseId);
         }
         public Task<int> CountAsync()
         {

@@ -4,6 +4,7 @@ using DalilAcademy.Core.Service;
 using DalilAcademy.Core.Storage;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 using static DalilAcademy.Core.DTOs.CourseDto;
 
 namespace DalilAcademy.API.Controllers
@@ -51,6 +52,27 @@ namespace DalilAcademy.API.Controllers
         {
             var course = await courseService.GetByIdAsync(id);
             return course is null ? NotFound() : Ok(course);
+        }
+
+        [Authorize(Roles = $"{Roles.Admin},{Roles.Instructor}")]
+        [HttpGet("my-courses")]
+        public async Task<IActionResult> GetMyCourses()
+        {
+            var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            var result = await courseService.GetMyCoursesAsync(userId);
+
+            return Ok(result);
+        }
+
+        [Authorize(Roles = $"{Roles.Admin},{Roles.Instructor}")]
+        [HttpGet("{courseId:int}/students")]
+        public async Task<IActionResult> GetStudents(int courseId)
+        {
+            var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            var isAdmin = User.IsInRole(Roles.Admin);
+            var result = await courseService.GetStudentsAsync(courseId, userId, isAdmin);
+
+            return Ok(result);
         }
 
         // Count
@@ -102,7 +124,7 @@ namespace DalilAcademy.API.Controllers
 
         //GetPaidStudents
         [Authorize(Roles = Roles.Admin)]
-        [HttpGet("{courseId}/students")]
+        [HttpGet("{courseId:int}/paid-students")]
         public async Task<IActionResult> GetPaidStudents(int courseId)
         {
             var result = await enrollmentService.GetPaidStudentsByCourseIdAsync(courseId);

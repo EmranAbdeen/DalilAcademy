@@ -33,6 +33,10 @@ namespace DalilAcademy.Infra.Repository
         {
             return await db.Instructors.Include(i => i.User).FirstOrDefaultAsync(i => i.Id == id);
         }
+        public async Task<Instructor?> GetByUserIdAsync(int userId)
+        {
+            return await db.Instructors.AsNoTracking().FirstOrDefaultAsync(i => i.UserId == userId);
+        }
         public Task<bool> HasCoursesAsync(int instructorId)
         {
             return db.Courses.AnyAsync(c => c.InstructorId == instructorId);

@@ -1,11 +1,12 @@
 using DalilAcademy.Core.DTOs;
 using DalilAcademy.Core.Entities;
+using DalilAcademy.Core.Enums;
 using DalilAcademy.Core.Repository;
 using DalilAcademy.Infra.Data;
-using DalilAcademy.Core.Enums;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using static DalilAcademy.Core.DTOs.CourseDto;
+using static DalilAcademy.Core.DTOs.EnrollmentDto;
 using static DalilAcademy.Core.Exceptions.AppExceptions;
 
 namespace DalilAcademy.Infra.Repository
@@ -49,6 +50,29 @@ namespace DalilAcademy.Infra.Repository
         public async Task<Course?> GetByIdAsync(int id)
         {
             return await db.Courses.Include(c => c.Instructor).FirstOrDefaultAsync(c => c.Id == id);
+        }
+        public async Task<List<Course>> GetByInstructorIdAsync(int instructorId)
+        {
+            return await db.Courses
+                .AsNoTracking()
+                .Where(c => c.InstructorId == instructorId)
+                .ToListAsync();
+        }
+        public async Task<bool> IsOwnedByInstructorAsync(int courseId, int instructorId)
+        {
+            return await db.Courses.AnyAsync(c => c.Id == courseId && c.InstructorId == instructorId);
+        }
+        public async Task<List<CourseStudentDto>> GetStudentsAsync(int courseId)
+        {
+            return await db.Enrollments
+                .AsNoTracking()
+                .Where(e => e.CourseId == courseId)
+                .Select(e => new CourseStudentDto(
+                    e.StudentId,
+                    e.Student.FullName,
+                    e.Student.Email,
+                    e.status.ToString()
+                )).ToListAsync();
         }
         public async Task<int> CountAsync()
         {

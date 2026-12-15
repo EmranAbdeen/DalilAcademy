@@ -105,6 +105,20 @@ builder.Services.AddValidatorsFromAssemblyContaining<CreateCourseDtoValidator>()
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();
 
+// CORS
+const string AllowEverythingCorsPolicy = "AllowEverything";
+builder.Services.AddCors(op =>
+{
+    op.AddPolicy(AllowEverythingCorsPolicy, policy =>
+    {
+        policy
+            .WithOrigins("http://localhost:4200")
+            .AllowAnyHeader()
+            .AllowAnyMethod()
+            .AllowCredentials();
+    });
+});
+
 // JWT Authentication
 var jwt = builder.Configuration.GetSection("jwt").Get<JwtSettings>()!;
 builder.Services.Configure<JwtSettings>(builder.Configuration.GetSection("jwt"));
@@ -149,6 +163,9 @@ if (app.Environment.IsDevelopment())
 
 app.UseExceptionHandler();
 app.UseHttpsRedirection();
+
+app.UseRouting();
+app.UseCors(AllowEverythingCorsPolicy);
 
 app.UseStaticFiles(); // for wwwroot folder
 app.UseAuthentication();

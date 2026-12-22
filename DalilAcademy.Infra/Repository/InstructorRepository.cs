@@ -23,7 +23,9 @@ namespace DalilAcademy.Infra.Repository
                 .Select(i => new InstructorResponseDto(
                     i.Id,
                     i.FullName,
-                    i.Email
+                    i.Email,
+                    i.Courses.Count(),
+                    i.Courses.Select(c => c.Title).ToList()
                 ))
                 .ToListAsync();
 

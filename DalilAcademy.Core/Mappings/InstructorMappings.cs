@@ -7,7 +7,13 @@ namespace DalilAcademy.Core.Mappings
     {
         public static InstructorResponseDto ToDo(this Instructor instructor)
         {
-            return new InstructorResponseDto(instructor.Id, instructor.FullName, instructor.Email);
+            return new InstructorResponseDto(
+                instructor.Id,
+                instructor.FullName,
+                instructor.Email,
+                instructor.Courses.Count,
+                instructor.Courses.Select(c => c.Title).ToList()
+                );
         }
         public static void UpdateFromDto(this Instructor instructor, UpdateInstructorDto dto)
         {
